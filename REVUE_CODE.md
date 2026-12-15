@@ -68,9 +68,9 @@ Avec trois lignes `A`, `B`, `A`, dont les caractéristiques sont identiques, le 
 | Jupyter | Exécution des cellules et présentation des analyses | Relier code, explications et graphiques |
 | `pathlib` et `json` | Chemins de fichiers et export des paramètres | Organiser les entrées et sorties du programme |
 | `unittest` | Tests automatisés et remplacements temporaires pour les tests | Vérifier que le code garde le comportement attendu |
-| GitHub Actions | Workflow prévu à chaque push et pull request | Automatiser la syntaxe et les tests après publication sur GitHub |
-
-Plotly est déclaré dans les dépendances, mais n'est pas utilisé par le code examiné. Ne pas présenter un dashboard interactif comme une fonctionnalité déjà réalisée.
+| GitHub Actions | Python 3.14, tests et vérification Docker | Vérifier le parcours complet en intégration continue |
+| Plotly | Dashboard HTML autonome | Explorer les erreurs historiques, les seuils et les segments |
+| FastAPI et joblib | API locale et pipeline sauvegardé | Calculer des scores sans réentraîner |
 
 ## 5. Montrer les tests
 
@@ -106,9 +106,7 @@ Le dernier test réduit les grilles et le nombre d'arbres pour rester rapide. Il
 
 ## 6. Git, documentation et vérification automatique
 
-Le workflow `.github/workflows/python-check.yml` vérifie la syntaxe puis lance les tests sous Python 3.11. Il est configuré pour les push et les pull requests. Une configuration présente dans un fichier ne prouve pas qu'une exécution distante a réussi : pour l'affirmer, montrer une exécution verte dans GitHub Actions.
-
-Le dossier local fourni ne contient pas de répertoire `.git` à sa racine. L'historique du dépôt du projet n'a donc pas été vérifié ici. Si le professeur demande Git, présenter l'historique réel sur le dépôt d'origine : un changement précis, sa différence de code et son message de commit. Ne pas inventer de branches, de commits ou de travail collaboratif.
+Le workflow `.github/workflows/python-check.yml` lance les tests sous Python 3.14 puis construit le conteneur et vérifie les routes de santé, de prédiction et de monitoring. Sur une PR, il n'y a pas de déploiement. L'[exécution de la V1](https://github.com/Rimiscky/churn-client-master1/actions/runs/35005383977) a réussi. Vérifier séparément chaque nouvelle révision.
 
 Le README explique l'installation et l'exécution. Les commentaires français expliquent les décisions dans le code. `RESULTATS.md` présente désormais les résultats recalculés sur le CSV retrouvé. Les anciennes valeurs sont conservées dans `RESULTATS_ARCHIVE.md`.
 
@@ -166,17 +164,13 @@ Le test fournit des clients fictifs, des grilles courtes et un dossier temporair
 
 - Les scores ont été recalculés sur le CSV Telco retrouvé. Ils restent propres à ce jeu de données et à ce découpage.
 - Les tests couvrent des cas ciblés, pas toutes les erreurs possibles ni l'exécution complète des graphiques.
-- Le test de cohérence retrouve certaines cellules par leur position : si le notebook est réorganisé, ce test doit être adapté.
-- Les versions des dépendances ne sont pas entièrement figées. La reproductibilité pourrait être renforcée avec un environnement versionné.
-- La commande de visualisation enregistre les versions et l’empreinte du CSV dans un manifeste. Le pipeline entraîné n’est pas encore sauvegardé.
-- Le notebook explore différents seuils sur le test. Pour choisir un seuil opérationnel, il faudrait une validation séparée.
+- Le test de cohérence utilise les étiquettes `split`, `optimize` et `export` du notebook 2. Il ne couvre pas toutes les cellules.
+- Le modèle fourni dépend des versions de la démonstration. Les reconstructions futures incluent une empreinte du pipeline ajusté dans la version.
+- Le notebook compare les seuils en validation interne. Le dashboard permet de les explorer sur le test historique à des fins pédagogiques.
+- Le suivi des lots est local. Aucune campagne réelle n'a été évaluée.
 
-Ces limites permettent de présenter honnêtement le travail et d'expliquer les prochaines améliorations.
+## 9. Montrer les expériences
 
+Dans `src/experiments.py`, suivre `training_data`, `candidate`, puis `compare`. Les cinq plis externes mesurent les résultats, tandis que trois plis internes servent à la calibration. La fonction `derive_features` construit les variables sans identifiant ni cible.
 
-## 9. Vérification locale effectuée
-
-Le 15 septembre 2026, les sept tests ont réussi dans l'environnement local utilisé pour la correction. La syntaxe des fichiers Python modifiés a également été vérifiée. Cela confirme les comportements décrits dans la section tests, sans valider une exécution distante de GitHub Actions. Une exécution ultérieure de la commande de visualisation a produit les scores Telco et les quatre figures.
-
-
-Mise à jour du point 3 : neuf tests passent désormais, dont la vérification des coefficients exportés et des effectifs des figures. Les deux notebooks ont également été exécutés entièrement avec les données réelles ; leurs sorties sont enregistrées. Les tableaux du notebook concordent avec ceux de la commande de visualisation.
+Dans `src/segments.py`, montrer la différence entre un rappel nul et une précision impossible à calculer. Le [tableau des résultats](ANALYSE_V2.md) donne un exemple concret sur les contrats de deux ans.
