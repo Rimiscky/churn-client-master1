@@ -2,6 +2,10 @@
 
 Projet #3 - Introduction au Machine Learning - L'École Multimédia.
 
+**[Étude V2 sur les erreurs et la calibration](ANALYSE_V2.md)** · [Résultats V1](RESULTATS.md) · [Version académique complète](https://github.com/Rimiscky/churn-client-master1/tree/f49a343306210b0f130cb64241be3c73cc8387d7)
+
+Le modèle de démonstration reste la régression logistique de la V1. La V2 compare huit variantes sur les seuls clients d'entraînement et mesure les départs détectés à nombre de contacts égal.
+
 ## Objectif
 
 L'objectif est de prédire si un client d'une entreprise de télécommunications risque de résilier son abonnement (`Churn = Yes`).
@@ -14,7 +18,7 @@ Le projet reste volontairement simple et pédagogique : trois modèles classique
 
 ## Données
 
-Dataset : **Telco Customer Churn** de Kaggle.
+Le jeu **Telco Customer Churn** est aussi disponible chez [IBM](https://github.com/IBM-Labs/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv). L'empreinte enregistrée dans [la fiche du modèle](models/model_card.json) correspond au fichier avec fins de ligne CRLF.
 
 Le fichier contient 7 043 clients et 21 colonnes. Le taux de churn est d'environ 26,5 %.
 
@@ -24,29 +28,23 @@ Le CSV brut n'est pas versionné dans GitHub. Il doit être placé dans :
 data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
 ```
 
-## Structure
+## Accès rapide
 
-```text
-.
-├── data/
-│   └── raw/
-├── notebooks/
-│   ├── 01_exploration_preparation.ipynb
-│   └── 02_modelisation_evaluation.ipynb
-├── src/
-│   ├── train.py
-│   └── visualize.py
-├── RESULTATS.md
-├── RAPPORT_FINAL.md
-├── GUIDE_ORAL.md
-├── REVUE_CODE.md
-├── tests/
-│   └── test_train.py
-├── requirements.txt
-└── README.md
-```
+| Besoin | Point d'entrée |
+|---|---|
+| Ouvrir le tableau de bord hors ligne | Ouvrir `results/dashboard/index.html` dans un navigateur après clonage |
+| Consulter les erreurs et le ciblage | [Analyse V2](ANALYSE_V2.md) et [tableaux](results/segments/) |
+| Comprendre les transformations et la calibration | [Code des expériences](src/experiments.py) et [résultats](results/experiments/) |
+| Entraîner et comparer les trois classifieurs | [Script commun](src/train.py) et [notebooks](notebooks/) |
+| Générer la démonstration complète | [Construction des livrables](src/build_delivery.py) |
+| Tester le modèle sauvegardé | [Prédiction CSV](src/inference.py), [API](src/api.py) et [suivi](src/monitor.py) |
+| Préparer la soutenance | [Rapport](RAPPORT_FINAL.md), [guide oral](GUIDE_ORAL.md) et [revue du code](REVUE_CODE.md) |
 
 ## Installation
+
+Utiliser Python 3.14 pour l'environnement de démonstration et les versions de `requirements-runtime.txt`. Les commandes ci-dessous partent de la racine du dépôt.
+
+
 
 ```bash
 python3 -m venv .venv
@@ -62,13 +60,32 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Exécution
+## Démonstration sans le CSV brut
+
+```bash
+python -m src.segments
+python -m src.inference data/examples/clients_demo.csv
+python -m src.monitor runtime/predictions.csv data/examples/depart_observe_demo.csv
+python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+Ouvrir [le dashboard local](http://127.0.0.1:8000/dashboard/) ou [la documentation de l'API](http://127.0.0.1:8000/docs). Les vingt exemples proviennent du test historique. Ils servent à vérifier le parcours de prédiction. Charger uniquement un modèle de provenance vérifiée.
+
+## Expériences V2 et entraînement avec le CSV brut
+
+```bash
+python -m src.experiments
+```
+
+Cette commande écrit les tableaux, la courbe de calibration et le manifeste dans `results/experiments/`. Elle laisse le modèle livré intact. Pour reconstruire ensemble les modèles, les figures, le dashboard, les exemples et les rapports, utiliser `python -m src.build_delivery` dans une copie de travail. Cette commande remplace les artefacts correspondants.
+
+### Entraînement seul
 
 ```bash
 python src/train.py
 ```
 
-Le script lance la recherche d'hyperparamètres sur cinq plis, puis évalue les modèles optimisés. Le notebook 2 réutilise ces mêmes fonctions et lit directement le CSV brut. Après une modification de `src/train.py`, redémarrer le noyau du notebook et réexécuter les cellules pour recharger le code.
+Cette commande actualise seulement les métriques et les hyperparamètres. Si le dashboard provient d'une autre exécution, la commande de segmentation refuse des ROC-AUC incohérents. Le script lance la recherche d'hyperparamètres sur cinq plis, puis évalue les modèles optimisés. Le notebook 2 réutilise ces mêmes fonctions et lit directement le CSV brut. Après une modification de `src/train.py`, redémarrer le noyau du notebook et réexécuter les cellules pour recharger le code.
 
 ## Tests de cohérence
 
@@ -76,7 +93,7 @@ Le script lance la recherche d'hyperparamètres sur cinq plis, puis évalue les 
 python -m unittest discover -s tests -v
 ```
 
-Les tests utilisent des données fictives : conservation des clients distincts, validation de la cible, valeurs manquantes et catégories nouvelles. Ils comparent aussi les exports du script et des cellules du notebook avec des grilles réduites. Ils ne valident pas les scores sur Telco. Le workflow GitHub Actions est configuré pour exécuter ces tests.
+Les tests fonctionnent sans le CSV brut. Ils vérifient le nettoyage, les exports du notebook et du script, les figures, l'API, la prédiction, les segments et les variantes expérimentales. Le workflow vérifie aussi le conteneur Docker. La publication du dashboard sur GitHub Pages reste désactivée pour les pull requests.
 
 ## Préparation des données
 
@@ -134,11 +151,9 @@ La dernière section du notebook 2 utilise les modèles déjà entraînés pour 
 
 Le manifeste `results/visualisation_manifest.json` est créé par la commande ci-dessus et identifie son exécution (CSV, versions et paramètres). Les cellules du notebook exportent les figures ; elles ne réécrivent pas ce manifeste.
 
-## Déploiement et suivi envisagés
+## Démonstration locale et suivi
 
-`DEPLOIEMENT_MONITORING.md` décrit une utilisation sur de nouveaux fichiers clients, les éléments à sauvegarder, les contrôles d'entrée, le suivi et les conditions de réentraînement. Il contient un schéma et un texte pour la soutenance.
-
-Il s'agit d'une proposition : le projet exécute actuellement l'entraînement et l'évaluation en local ; la sauvegarde du pipeline, le parcours de prédiction sur nouveaux clients et la surveillance restent à implémenter.
+La [procédure de démonstration](DEPLOIEMENT_MONITORING.md) explique le lancement par Docker, les alertes de qualité par lot et l'évaluation après observation des départs. Le tableau de bord statique présente les données historiques. L'API et le suivi s'exécutent localement. Un service de production et une surveillance planifiée restent à mettre en place.
 
 ## Conclusion simple
 
@@ -157,7 +172,7 @@ Dans un contexte réel, l'entreprise pourrait utiliser ce score de risque pour c
 - `REVUE_CODE.md` : revue de code en deux minutes, outils, tests et questions du professeur ;
 - `RESULTATS.md` : résultats chiffrés recalculés ;
 - `VISUELS_SOUTENANCE.md` : les quatre figures et leurs explications pour l’oral ;
-- `DEPLOIEMENT_MONITORING.md` : proposition de déploiement et de suivi, avec texte oral.
+- `DEPLOIEMENT_MONITORING.md` : démonstration locale et suites proposées pour la production.
 
 ## Conventions Git
 

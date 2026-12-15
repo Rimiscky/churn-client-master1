@@ -1,0 +1,43 @@
+{
+  "dataset_sha256": "88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a",
+  "train_rows": 5634,
+  "test_size_reserved": 0.2,
+  "missing_totals_train": 8,
+  "random_state": 42,
+  "outer_folds": 5,
+  "inner_calibration_folds": 3,
+  "C": 1.0,
+  "calibration": "sigmoid",
+  "variants": {
+    "median": {},
+    "zero_at_start": {
+      "features": "zero_at_start"
+    },
+    "new_customer": {
+      "features": "new_customer"
+    },
+    "enriched": {
+      "features": "enriched"
+    },
+    "unweighted": {
+      "balanced": false
+    },
+    "enriched_unweighted": {
+      "features": "enriched",
+      "balanced": false
+    },
+    "calibrated": {
+      "calibrate": true
+    },
+    "enriched_calibrated": {
+      "features": "enriched",
+      "calibrate": true
+    }
+  },
+  "versions": {
+    "python": "3.13.9",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2"
+  }
+}

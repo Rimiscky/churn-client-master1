@@ -92,11 +92,11 @@ La régression logistique est privilégiée pour sa simplicité. Son ROC-AUC de 
 
 La recherche des hyperparamètres utilise uniquement le jeu d'entraînement, avec cinq plis. Le jeu de test mesure les performances des modèles obtenus. Les paramètres exacts et scores de validation sont consignés dans `results/best_parameters.json`.
 
-Le notebook montre aussi les effets de plusieurs seuils à titre pédagogique. Pour sélectionner un seuil, il faudrait utiliser une validation séparée. La proximité des scores moyens de validation et de test ne suffit pas à prouver l'absence de sur-apprentissage.
+Le notebook étudie les seuils sur une validation interne. Le seuil opérationnel reste à fixer selon le coût des erreurs ou la capacité de contact. La proximité des scores moyens de validation et de test ne suffit pas à prouver l'absence de sur-apprentissage.
 
 ## 10. Interprétation et visuels
 
-Quatre graphiques sont disponibles dans `results/figures/` : répartition du churn, comparaison des modèles, matrice de confusion et coefficients de la régression logistique. Ils reprennent les calculs réels.
+Les quatre graphiques principaux sont disponibles dans `results/figures/` : répartition du churn, comparaison des modèles, matrice de confusion et coefficients de la régression logistique. Ils reprennent les calculs réels.
 
 Les coefficients montrent des associations conditionnelles. Ils dépendent de la standardisation et des variables corrélées ; les catégories sont toutes encodées. Le coefficient négatif des frais mensuels ne permet pas d'affirmer qu'une hausse des prix réduit les départs.
 
@@ -108,19 +108,15 @@ Le modèle ne dit pas pourquoi un client veut partir. Il détecte seulement des 
 
 Les relations observées ne doivent pas être interprétées comme des relations de cause à effet.
 
-## 12. Possibilité de déploiement
+## 12. Démonstration fonctionnelle
 
-La solution envisagée est un traitement hebdomadaire de fichiers de clients actifs. Le pipeline complet serait sauvegardé puis appliqué sans réentraînement aux nouveaux fichiers, après contrôle du schéma. La sortie contiendrait l'identifiant, le score, la priorité, la date et la version du modèle.
+La commande `python -m src.build_delivery` sauvegarde le pipeline complet et génère six figures, le tableau de bord, les exemples et les rapports. La prédiction accepte un CSV sans cible ou un lot par API locale. La sortie indique le score, le rang, la décision, la date et la version du modèle. La [procédure](DEPLOIEMENT_MONITORING.md) distingue les fonctions disponibles de celles à prévoir en production.
 
-Cette étape nécessite encore une sauvegarde du pipeline et un parcours de prédiction acceptant des clients sans colonne `Churn`. Le projet actuel ne comporte pas de service déployé. Avant une utilisation réelle, il faudrait définir l'instant de prédiction et la période cible, puis valider sur une période ultérieure : le test aléatoire Telco ne prouve pas l'anticipation des départs futurs.
+## 13. Surveillance et limites
 
-## 13. Monitoring proposé
+Chaque lot produit un rapport de qualité. Le suivi différé mesure les erreurs par rapprochement des identifiants une fois les départs connus. Les exemples reprennent vingt clients historiques. Pour mesurer une capacité d'anticipation, il faut définir un instant de prédiction, une période cible et une validation chronologique sur de nouvelles données.
 
-À chaque traitement, surveiller les échecs, le nombre de lignes, les valeurs manquantes, les catégories inconnues et la distribution des scores. Lorsque les départs réels sont connus pour la période cible, mesurer le rappel, la précision et les erreurs, en tenant compte des effectifs.
-
-Une anomalie doit déclencher une analyse avant tout réentraînement. Comparer ensuite un éventuel nouveau modèle à l'ancien sur une période réservée, et conserver la possibilité de revenir à la version précédente. Aucun monitor ni traitement programmé n'est actif dans le projet.
-
-Le document `DEPLOIEMENT_MONITORING.md` précise le parcours, les entrées et sorties, les responsabilités et les réponses pour l'oral.
+L'[analyse V2](ANALYSE_V2.md) documente les erreurs par segment, les variables dérivées et la calibration. Ses huit variantes sont étudiées sur les plis d'entraînement et le modèle de démonstration reste inchangé.
 
 ## 14. Conclusion
 

@@ -75,4 +75,8 @@ Les chiffres de cette page remplacent les anciennes valeurs de l'arbre et de la 
 
 ## Limites
 
-Les scores dépendent du découpage et de l'environnement consignés. Aucun intervalle de confiance n'est calculé. Le test de différents seuils dans le notebook est pédagogique ; une validation séparée est nécessaire pour choisir un seuil opérationnel. Les scores ne prouvent pas l'efficacité d'une campagne de rétention réelle.
+Les scores dépendent du découpage et de l'environnement consignés. Aucun intervalle de confiance n'est calculé. Le notebook révisé étudie les seuils sur une validation interne. Le dashboard reste une exploration historique. Les scores ne prouvent pas l'efficacité d'une campagne de rétention réelle.
+
+## Étude complémentaire
+
+Les [erreurs par segment et les expériences de calibration](ANALYSE_V2.md) séparent explicitement le bilan du test historique des comparaisons par validation croisée. Les valeurs de cette page décrivent toujours la V1.

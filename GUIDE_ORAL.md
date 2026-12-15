@@ -40,7 +40,7 @@ Ce document sert à expliquer le projet simplement, sans apprendre des phrases t
 
 ### Régression logistique
 
-> C'est mon modèle principal. Il estime la probabilité qu'un client churn. Il est simple et facile à interpréter.
+> C'est mon modèle principal. Il classe les clients selon leur score de risque. Il est simple et facile à interpréter.
 
 ### Arbre de décision
 
@@ -85,9 +85,9 @@ Pour ce projet, le Recall est important parce qu'on veut éviter de rater trop d
 
 ## 9. Montrer que j'ai compris le sur-apprentissage
 
-> J'ai comparé les performances sur le train et sur le test.
+> Je compare l'apprentissage à une validation interne, puis je réserve le test à l'évaluation finale.
 
-> Si un modèle est excellent sur le train mais beaucoup moins bon sur le test, cela peut vouloir dire qu'il a trop appris les données d'entraînement. C'est le sur-apprentissage.
+> Si un modèle est excellent sur l'apprentissage et beaucoup moins bon en validation, cela peut vouloir dire qu'il a trop appris les données d'entraînement. C'est le sur-apprentissage.
 
 À retenir : un bon modèle doit fonctionner aussi sur des données qu'il n'a jamais vues.
 
@@ -103,9 +103,9 @@ Pour ce projet, le Recall est important parce qu'on veut éviter de rater trop d
 
 ## 11. Expliquer le seuil 40 %, 50 %, 60 %
 
-> La régression logistique donne une probabilité de churn. Par défaut, on utilise un seuil de 50 %.
+> La régression pondérée donne un score. Le seuil de démonstration est de 0,50. Pour parler de probabilité, je vérifie d'abord la calibration.
 
-> J'ai aussi testé 40 % et 60 % pour voir l'effet sur Precision et Recall.
+> J'ai aussi testé 0,40 et 0,60 sur la validation interne pour voir l'effet sur Precision et Recall.
 
 > Si je baisse le seuil, je détecte plus de churners mais je crée plus de fausses alertes. Si je monte le seuil, je signale moins de clients mais je risque d'en manquer davantage.
 
@@ -216,8 +216,14 @@ Utiliser dans cet ordre : répartition du churn, comparaison des modèles, matri
 
 ## 22. Déploiement et monitoring (environ 90 secondes)
 
-S'appuyer sur `DEPLOIEMENT_MONITORING.md` : il contient le schéma, un texte oral et les réponses aux questions du professeur.
+S'appuyer sur `DEPLOIEMENT_MONITORING.md` : il détaille le parcours de démonstration et ses limites.
 
 À retenir : sauvegarder le pipeline entier ; recevoir un fichier sans cible ; produire un classement ; surveiller immédiatement les données et, plus tard, les performances quand les départs sont connus. Définir la période à prédire avant d'affirmer une capacité d'anticipation.
 
-Présenter clairement cette partie comme une proposition. Aucun service de prédiction ni monitor actif n'a été déployé. Dans les deux dernières minutes de la présentation, consacrer environ 90 secondes à cette proposition et 30 secondes aux limites et à la conclusion.
+Montrer le dashboard, la prédiction sur vingt clients et le rapport de suivi. L'API est une démonstration locale. L'automatisation en production et la mesure d'une campagne réelle restent à faire.
+
+## 23. Expliquer le résultat de la V2
+
+> J'ai donné le même budget de contacts à huit variantes. Sur les plis de validation, la référence repère 749 départs et la variante avec six variables supplémentaires en repère 765. La calibration rapproche les scores des fréquences observées. Elle oblige aussi à reconsidérer le seuil. Je veux maintenant vérifier ce résultat sur une autre période.
+
+[Chiffres, protocole et limites](ANALYSE_V2.md)

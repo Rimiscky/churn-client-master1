@@ -100,8 +100,10 @@ class TrainingTests(unittest.TestCase):
                     "save_results": train.save_results,
                 }
                 # Exécuter les cellules réelles de séparation, optimisation et export.
-                for index in [3, 17, 19]:
-                    exec("".join(notebook["cells"][index]["source"]), namespace)
+                for tag in ("split", "optimize", "export"):
+                    cells = [c for c in notebook["cells"] if tag in c["metadata"].get("tags", [])]
+                    self.assertEqual(len(cells), 1, tag)
+                    exec("".join(cells[0]["source"]), namespace)
                 pd.testing.assert_frame_equal(script_scores, pd.read_csv(output / "metrics.csv"))
                 self.assertEqual(script_params, json.loads((output / "best_parameters.json").read_text()))
 

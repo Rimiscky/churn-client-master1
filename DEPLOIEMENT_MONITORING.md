@@ -1,20 +1,15 @@
 # Déploiement et monitoring - Soutenance Churn
 
-## 1. Ce qui existe et ce qui est proposé
+## 1. État de la démonstration
 
-Le professeur demande une « possibilité de déploiement » et mentionne le monitoring. Cette partie présente une solution concrète à construire à partir du projet actuel.
-
-| Élément | État du projet |
-|---|---|
-| Nettoyage, entraînement et optimisation | Implémentés et exécutés sur Telco |
-| Évaluation, figures et export des métriques | Implémentés et vérifiés |
-| Manifeste du calcul des figures | Présent : date, versions, empreinte du CSV et paramètres |
-| Sauvegarde du pipeline entraîné | À implémenter |
-| Prédiction sur un nouveau fichier de clients sans cible | À implémenter |
-| Mise à disposition pour une équipe métier | Proposition ci-dessous, aucun service déployé |
-| Surveillance de données récentes et alertes | Plan proposé, aucun monitor actif |
-
-Il faut donc dire « je proposerais » pour le déploiement et le suivi. Les scores mesurés concernent l'évaluation historique sur Telco.
+| Composant | Disponible | Limite |
+|---|---|---|
+| Modèle | `models/churn.joblib` et `models/model_card.json` | L'API conserve la régression logistique historique |
+| Prédiction | CSV et API FastAPI locale | Aucune mise en production de l'API |
+| Suivi immédiat | Contrôles de lot, journal JSONL, compteurs de l'API | Compteurs en mémoire, réinitialisés au redémarrage du processus |
+| Évaluation différée | Rapprochement des observations et des prédictions | Les vingt exemples proviennent du test historique |
+| Dashboard | HTML autonome, route locale et publication statique via GitHub Pages | Les requêtes API ne modifient pas les graphiques historiques |
+| Expériences | [Huit variantes en validation](ANALYSE_V2.md) | Aucune promotion automatique du modèle |
 
 ## 2. Scénario d'utilisation proposé
 
@@ -47,62 +42,43 @@ flowchart TD
     J --> K[Correction ou nouveau modèle à évaluer]
 ```
 
-## 3. Passer du code actuel à la prédiction
+## 3. Rejouer la démonstration
 
-### Étape A : sauvegarder l'ensemble du pipeline
+Depuis la racine du dépôt avec les dépendances installées, exécuter les deux commandes suivantes.
 
-Enregistrer la régression logistique retenue avec son prétraitement déjà appris : médianes, catégories, standardisation et coefficients. Sauvegarder uniquement le classifieur ferait perdre la manière dont ses entrées ont été préparées.
+```bash
+python -m src.inference data/examples/clients_demo.csv
+python -m src.monitor runtime/predictions.csv data/examples/depart_observe_demo.csv
+```
 
-Accompagner l'artefact de sa version, des colonnes attendues, des types et unités, de la date d'entraînement, de la version des bibliothèques et du jeu de données utilisé. Le manifeste de visualisation actuel fournit déjà une partie de cette traçabilité, mais il ne contient pas le modèle entraîné.
+Le premier traitement vérifie les colonnes, l'absence de cible et l'unicité des identifiants. Il conserve l'ordre du fichier. Trier `rang_priorite` par ordre croissant pour commencer par le score le plus élevé. Les résultats se trouvent dans `runtime/predictions.csv` et `runtime/predictions.monitoring.json`.
 
-Pour une démonstration, sauvegarder le pipeline ajusté sur l'entraînement permettrait de conserver la correspondance avec les scores de test actuels. Un modèle réentraîné sur davantage de données serait un nouvel artefact à identifier séparément.
+Le second traitement vérifie que les deux lots ont les mêmes identifiants et écrit `runtime/performance.json`. Sur les vingt exemples de la V1, deux départs sont repérés et six alertes sont fausses. Cette taille ne permet pas de généraliser le résultat.
 
-### Étape B : recevoir de nouveaux clients
+### API locale avec Docker
 
-Le fichier d'entrée contiendrait `customerID` et les 19 caractéristiques explicatives du dataset. Il ne demanderait pas `Churn`, puisque c'est précisément l'information encore inconnue.
+```bash
+docker build -t churn-demo .
+docker run --rm -p 127.0.0.1:8000:8000 churn-demo
+```
 
-Vérifications prévues :
+Dans un autre terminal depuis la racine du dépôt, essayer les trois routes.
 
-- présence des colonnes attendues et identifiants exploitables ;
-- types et unités cohérents, notamment pour l'ancienneté et les montants ;
-- distinction entre une cellule vide imputable et une colonne entière absente ;
-- comptage des valeurs invalides et des catégories inconnues ;
-- détection des identifiants répétés, avec résolution explicite des conflits.
+```bash
+curl --fail http://127.0.0.1:8000/health
+curl --fail -H 'Content-Type: application/json' --data-binary @data/examples/requete_api.json http://127.0.0.1:8000/predict
+curl --fail http://127.0.0.1:8000/monitoring
+```
 
-Le code actuel `split_features_target` exige une cible : il ne faut donc pas l'utiliser tel quel dans le futur parcours de prédiction. Il faudrait séparer cette préparation des entrées de la validation de la cible d'entraînement.
+Le dashboard statique est aussi accessible sur [la route locale](http://127.0.0.1:8000/dashboard/). La requête accepte 1 à 5 000 clients et un seuil entre 0 et 1. Le journal des lots traités contient des agrégats. Sans volume persistant, les fichiers de ce conteneur disparaissent après son arrêt.
 
-Conserver l'identifiant à côté du tableau explicatif pour pouvoir rattacher chaque score au bon client. Si des lignes sont rejetées ou regroupées, conserver un rapport des lignes concernées pour éviter les décalages.
+### Alertes et cycle du modèle
 
-### Étape C : appliquer le modèle sans le réentraîner
+Une catégorie inconnue, une hausse de plus de cinq points de la part de données manquantes ou un écart de plus de dix points du score moyen entraînent une alerte. Ces règles pédagogiques sont à réévaluer sur une période représentative. Une alerte de qualité ne mesure pas directement une perte de rappel.
 
-Recharger le pipeline sauvegardé, convertir les montants comme à l'entraînement, puis appliquer les transformations apprises et `predict_proba`.
+La reconstruction avec `python -m src.build_delivery` nécessite le CSV brut. Elle écrit le pipeline de référence et les rapports dans la copie de travail. Les nouvelles versions utilisent les empreintes des données et du pipeline ajusté. Les variantes V2 restent dans un parcours séparé.
 
-Ne pas recalculer la médiane ou la standardisation sur le fichier des nouveaux clients. Ne pas lancer `fit` à chaque import.
-
-Le modèle utilise des classes pondérées. Le score doit être présenté comme un indicateur de classement ; une valeur de 0,80 n'est pas une garantie que 80 % des clients concernés partiront. Une vérification de calibration serait nécessaire pour cette interprétation.
-
-### Étape D : produire un fichier utilisable
-
-Schéma de sortie proposé, sans valeurs inventées :
-
-| Colonne | Utilité |
-|---|---|
-| `customerID` | Retrouver le client |
-| `score_churn` | Classer les clients selon le score du modèle |
-| `rang_priorite` | Donner un ordre de revue à l'équipe |
-| `a_examiner` | Appliquer une règle métier explicitement choisie |
-| `date_score` | Connaître la date de calcul |
-| `version_modele` | Retrouver le modèle ayant produit le score |
-
-Le seuil de 0,50 utilisé dans l'évaluation n'est pas un seuil métier optimisé. Le choix dépendrait du budget de contacts et du coût des erreurs, avec réglage sur une validation séparée. Une règle consistant à examiner les K premiers clients serait également possible si l'équipe dispose d'une capacité fixe.
-
-### Mise à disposition envisagée
-
-Commencer par un traitement de fichiers sur un poste ou serveur interne avec un environnement figé. L'équipe récupérerait le CSV de scores dans un espace à accès limité. Une interface d'import pourrait être ajoutée ensuite ; le projet n'a pas besoin d'un service temps réel pour démontrer cette possibilité.
-
-Les identifiants clients servent au rapprochement métier. Les tableaux de suivi agrégés et les journaux d'erreur devraient éviter de recopier inutilement les données individuelles.
-
-## 4. Ce que je surveillerais
+## 4. Suivi recommandé en production
 
 Le monitoring consiste à suivre le fonctionnement du système après sa mise à disposition. Il faut distinguer ce qu'on peut mesurer immédiatement et ce qui attend les départs réellement observés.
 
@@ -142,7 +118,7 @@ Si une campagne de fidélisation modifie le comportement des clients contactés,
 
 ## 6. Texte oral (environ 90 secondes)
 
-> Pour utiliser ce projet en entreprise, je proposerais un traitement hebdomadaire de fichiers clients. Je sauvegarderais le pipeline complet, avec le prétraitement et la régression logistique, puis je l'appliquerais à de nouveaux clients sans réentraîner le modèle à chaque import.
+> Pour utiliser ce projet en entreprise, je proposerais un traitement hebdomadaire de fichiers clients. La démonstration charge le pipeline sauvegardé et l'applique à un lot sans réentraînement.
 >
 > La sortie serait une liste classée par score avec l'identifiant du client, la date du calcul et la version du modèle. L'équipe de fidélisation pourrait examiner les clients prioritaires selon sa capacité de contact.
 >
@@ -150,7 +126,7 @@ Si une campagne de fidélisation modifie le comportement des clients contactés,
 >
 > Pour le suivi, je contrôlerais immédiatement les erreurs de traitement, les valeurs manquantes, les nouvelles catégories et la distribution des scores. Une fois les départs réellement connus, je recalculerais le rappel, la précision et la matrice de confusion.
 >
-> En cas de dégradation persistante, j'analyserais d'abord la cause. Un nouveau modèle serait comparé à l'ancien avant remplacement. Cette architecture reste une proposition : le projet actuel calcule les modèles et les résultats, mais ne comporte pas encore de service déployé ni de surveillance active.
+> En cas de dégradation persistante, j'analyserais d'abord la cause. Un nouveau modèle serait comparé à l'ancien avant remplacement. La surveillance automatisée en production reste à organiser.
 
 ## 7. Questions possibles du professeur
 
@@ -180,4 +156,4 @@ Non. Il détecte des profils associés au churn historique. Il faudrait tester u
 
 **Le système est-il déjà en ligne ?**
 
-Non. L'entraînement, l'évaluation et les figures fonctionnent en local. Le déploiement et le monitoring décrits ici sont la prochaine étape proposée.
+La publication du dashboard statique a réussi pour la V1. La prédiction et le suivi fonctionnent localement. Un service de production nécessiterait des contrôles d'accès, des règles de conservation des données et une validation temporelle.
