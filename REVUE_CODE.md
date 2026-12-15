@@ -69,7 +69,7 @@ Avec trois lignes `A`, `B`, `A`, dont les caractéristiques sont identiques, le 
 | `pathlib` et `json` | Chemins de fichiers et export des paramètres | Organiser les entrées et sorties du programme |
 | `unittest` | Tests automatisés et remplacements temporaires pour les tests | Vérifier que le code garde le comportement attendu |
 | GitHub Actions | Python 3.14, tests et vérification Docker | Vérifier le parcours complet en intégration continue |
-| Plotly | Dashboard HTML autonome | Explorer les erreurs historiques, les seuils et les segments |
+| JavaScript, SVG et CSS | Tableau de bord autonome généré avec Python | Explorer les scores, simuler un budget de contacts et calculer un score dans le navigateur |
 | FastAPI et joblib | API locale et pipeline sauvegardé | Calculer des scores sans réentraîner |
 
 ## 5. Montrer les tests

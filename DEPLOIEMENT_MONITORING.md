@@ -11,6 +11,8 @@
 | Dashboard | HTML autonome, route locale et publication statique via GitHub Pages | Les requêtes API ne modifient pas les graphiques historiques |
 | Expériences | [Huit variantes en validation](ANALYSE_V2.md) | Aucune promotion automatique du modèle |
 
+La page autonome propose aussi un parcours de prédiction local. Les paramètres de la régression logistique sont intégrés au HTML. Les résultats et les agrégats de session sont temporaires. Le navigateur impose des catégories connues et n’accepte que les frais cumulés manquants. L’API conserve ses propres règles d’alerte et son propre journal. L’onglet de suivi distingue les exemples historiques de la session en cours.
+
 ## 2. Scénario d'utilisation proposé
 
 **Utilisateur :** une équipe de fidélisation disposant d'une capacité limitée de contacts.

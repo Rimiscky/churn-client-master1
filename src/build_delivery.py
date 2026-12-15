@@ -23,7 +23,7 @@ from src.train import (DATA_PATH, RESULTS_DIR, PROJECT_ROOT, RANDOM_STATE, TEST_
     load_data, clean_data, split_features_target, build_preprocessor, optimize_models,
     evaluate_model, save_results)
 from src.visualize import export_visuals, feature_label, new_figure, finish_figure, style_axis
-from src.dashboard import build_dashboard
+from src.dashboard import export_predictions, render_dashboard
 from src.inference import make_bundle, predict_clients
 from src.monitor import evaluate_observed
 from src.segments import export_history
@@ -147,7 +147,7 @@ def main():
     tree_stats=analyze_tree(models['Arbre de décision'],X_train,y_train,X_test,y_test,directory)
     importance=analyze_forest(models['Random Forest'],X_test,y_test,directory)
     compare_regression(X_train,y_train,X_test,y_test,RESULTS_DIR)
-    build_dashboard(X_test,y_test,models,RESULTS_DIR/'dashboard')
+    export_predictions(X_test,y_test,models,RESULTS_DIR/'dashboard')
     export_history()
     version = model_version(models['Régression logistique'], hashlib.sha256(DATA_PATH.read_bytes()).hexdigest())
     bundle=make_bundle(models['Régression logistique'],X_train,version)
@@ -180,6 +180,7 @@ def main():
         'searches':searches,'model_version':version}
     (RESULTS_DIR/'visualisation_manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     (PROJECT_ROOT/'models/model_card.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
+    render_dashboard()
     print('Dashboard, explications, modèle sauvegardé et rapports de suivi créés.',flush=True)
 
 

@@ -28,6 +28,29 @@ Le CSV brut n'est pas versionné dans GitHub. Il doit être placé dans :
 data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
 ```
 
+## Explorer le tableau de bord
+
+Ouvrir `results/dashboard/index.html` après clonage ou utiliser la route locale `/dashboard/`. Le fichier contient toutes les ressources de la page. Ni CDN, ni requête de prédiction distante. Le tableau de bord fonctionne également lorsque l'ordinateur est déconnecté.
+
+| Vue | Ce que l’on peut vérifier |
+|---|---|
+| Vue d’ensemble | Courbe de gains, part des alertes correctes, taux par segment et cinq clients prioritaires |
+| Performances | ROC, précision-rappel, calibration, distribution des scores et matrice de confusion. Les variantes V2 restent sur leur propre jeu de validation. |
+| Clients | Recherche, tri, filtres par décision, comparaison des scores et export de la sélection entière |
+| Prédiction | Profil individuel ou CSV Telco sans cible, calcul local par la régression logistique historique au seuil de 0,50 |
+| Simulation | Classement à capacité égale, coûts et marge nette hypothétique. Les résultats ne mesurent pas l’effet d’une campagne. |
+| Suivi du modèle | Rapports historiques normaux et altérés, vingt derniers calculs manuels ou imports de la session |
+
+Le formulaire et le CSV utilisent le modèle livré, même si la forêt ou l’arbre ont été choisis dans les vues historiques. Les catégories doivent correspondre au format de l’exemple téléchargeable. Les identifiants doivent être uniques. Seul le cumul des frais peut être vide, auquel cas la médiane apprise est utilisée. Le navigateur limite l’import à 5 000 clients et 5 Mo. Les fichiers exportés restent sur l’appareil.
+
+Pour reproduire le ciblage, ouvrir Simulation et fixer la capacité à 100. Sur le test complet de la V1, la régression identifie 73 départs et la forêt 78. Ce sont des départs observés parmi les personnes ciblées. Le taux de rétention saisi dans la simulation est une hypothèse.
+
+### Modifier la page
+
+Éditer les trois sources `src/templates/dashboard.html`, `dashboard.css` et `dashboard.js`, puis exécuter `python -m src.dashboard` dans l’environnement de la démonstration. La commande met à jour le fichier HTML autonome à partir des exports et du modèle de confiance du dépôt. Elle ne requiert ni le CSV brut ni un nouvel entraînement. Commiter aussi le HTML généré, car GitHub Pages publie ce fichier.
+
+Les tests vérifient la concordance avec les paramètres du modèle. En présence de Node et Chrome, ils contrôlent également les calculs, les CSV et la navigation à deux largeurs de fenêtre.
+
 ## Accès rapide
 
 | Besoin | Point d'entrée |
@@ -153,7 +176,7 @@ Le manifeste `results/visualisation_manifest.json` est créé par la commande ci
 
 ## Démonstration locale et suivi
 
-La [procédure de démonstration](DEPLOIEMENT_MONITORING.md) explique le lancement par Docker, les alertes de qualité par lot et l'évaluation après observation des départs. Le tableau de bord statique présente les données historiques. L'API et le suivi s'exécutent localement. Un service de production et une surveillance planifiée restent à mettre en place.
+La [procédure de démonstration](DEPLOIEMENT_MONITORING.md) explique le lancement par Docker, les alertes de qualité par lot et l'évaluation après observation des départs. Le tableau de bord présente les données historiques et conserve les derniers calculs en mémoire pour la durée de la session. L'API dispose de ses propres compteurs, séparés de la page. Un service de production et une surveillance planifiée restent à mettre en place.
 
 ## Conclusion simple
 
