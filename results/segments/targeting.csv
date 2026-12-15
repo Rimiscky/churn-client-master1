@@ -1,0 +1,16 @@
+model,contacts,departures,precision,recall,lift,tie_at_cutoff
+Régression logistique,50,37,0.740000,0.098930,2.787861,False
+Régression logistique,100,73,0.730000,0.195187,2.750187,False
+Régression logistique,200,142,0.710000,0.379679,2.674840,False
+Régression logistique,300,198,0.660000,0.529412,2.486471,False
+Régression logistique,500,269,0.538000,0.719251,2.026850,False
+Arbre de décision,50,45,0.900000,0.120321,3.390642,True
+Arbre de décision,100,71,0.710000,0.189840,2.674840,True
+Arbre de décision,200,138,0.690000,0.368984,2.599492,True
+Arbre de décision,300,188,0.626667,0.502674,2.360891,True
+Arbre de décision,500,273,0.546000,0.729947,2.056989,True
+Random Forest,50,41,0.820000,0.109626,3.089251,False
+Random Forest,100,78,0.780000,0.208556,2.938556,False
+Random Forest,200,141,0.705000,0.377005,2.656003,False
+Random Forest,300,203,0.676667,0.542781,2.549260,False
+Random Forest,500,273,0.546000,0.729947,2.056989,False

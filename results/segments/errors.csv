@@ -1,0 +1,34 @@
+model,dimension,segment,clients,departures,alerts,tp,fp,fn,tn,recall,precision
+Régression logistique,contract,Month-to-month,773,329,548,285,263,44,181,0.866261,0.520073
+Régression logistique,contract,One year,300,36,31,8,23,28,241,0.222222,0.258065
+Régression logistique,contract,Two year,336,9,0,0,0,9,327,0.000000,
+Régression logistique,internet,DSL,484,97,149,65,84,32,303,0.670103,0.436242
+Régression logistique,internet,Fiber optic,613,252,428,228,200,24,161,0.904762,0.532710
+Régression logistique,internet,No,312,25,2,0,2,25,285,0.000000,0.000000
+Régression logistique,tenure_months,0-6,311,173,226,147,79,26,59,0.849711,0.650442
+Régression logistique,tenure_months,7-12,138,42,80,33,47,9,49,0.785714,0.412500
+Régression logistique,tenure_months,13-24,206,60,127,55,72,5,74,0.916667,0.433071
+Régression logistique,tenure_months,25-48,304,64,104,44,60,20,180,0.687500,0.423077
+Régression logistique,tenure_months,49+,450,35,42,14,28,21,387,0.400000,0.333333
+Arbre de décision,contract,Month-to-month,773,329,538,284,254,45,190,0.863222,0.527881
+Arbre de décision,contract,One year,300,36,22,8,14,28,250,0.222222,0.363636
+Arbre de décision,contract,Two year,336,9,0,0,0,9,327,0.000000,
+Arbre de décision,internet,DSL,484,97,108,54,54,43,333,0.556701,0.500000
+Arbre de décision,internet,Fiber optic,613,252,420,227,193,25,168,0.900794,0.540476
+Arbre de décision,internet,No,312,25,32,11,21,14,266,0.440000,0.343750
+Arbre de décision,tenure_months,0-6,311,173,241,153,88,20,50,0.884393,0.634855
+Arbre de décision,tenure_months,7-12,138,42,57,28,29,14,67,0.666667,0.491228
+Arbre de décision,tenure_months,13-24,206,60,107,50,57,10,89,0.833333,0.467290
+Arbre de décision,tenure_months,25-48,304,64,105,45,60,19,180,0.703125,0.428571
+Arbre de décision,tenure_months,49+,450,35,50,16,34,19,381,0.457143,0.320000
+Random Forest,contract,Month-to-month,773,329,556,295,261,34,183,0.896657,0.530576
+Random Forest,contract,One year,300,36,11,2,9,34,255,0.055556,0.181818
+Random Forest,contract,Two year,336,9,0,0,0,9,327,0.000000,
+Random Forest,internet,DSL,484,97,135,66,69,31,318,0.680412,0.488889
+Random Forest,internet,Fiber optic,613,252,408,221,187,31,174,0.876984,0.541667
+Random Forest,internet,No,312,25,24,10,14,15,273,0.400000,0.416667
+Random Forest,tenure_months,0-6,311,173,254,161,93,12,45,0.930636,0.633858
+Random Forest,tenure_months,7-12,138,42,71,32,39,10,57,0.761905,0.450704
+Random Forest,tenure_months,13-24,206,60,113,53,60,7,86,0.883333,0.469027
+Random Forest,tenure_months,25-48,304,64,93,40,53,24,187,0.625000,0.430108
+Random Forest,tenure_months,49+,450,35,36,11,25,24,390,0.314286,0.305556

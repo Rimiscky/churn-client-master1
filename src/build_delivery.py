@@ -1,6 +1,7 @@
 """Reproduire les compléments du brief et préparer les artefacts de démonstration."""
 from datetime import datetime, timezone
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import platform
@@ -25,6 +26,15 @@ from src.visualize import export_visuals, feature_label, new_figure, finish_figu
 from src.dashboard import build_dashboard
 from src.inference import make_bundle, predict_clients
 from src.monitor import evaluate_observed
+from src.segments import export_history
+
+
+def model_version(pipeline, dataset_sha256):
+    """Distinguer deux ajustements sur le même CSV, y compris les paramètres appris."""
+    buffer = BytesIO()
+    joblib.dump(pipeline, buffer)
+    digest = hashlib.sha256(buffer.getbuffer()).hexdigest()
+    return f"telco-logistique-{dataset_sha256[:12]}-{digest[:16]}"
 
 
 def analyze_tree(pipeline, X_train, y_train, X_test, y_test, directory):
@@ -138,14 +148,14 @@ def main():
     importance=analyze_forest(models['Random Forest'],X_test,y_test,directory)
     compare_regression(X_train,y_train,X_test,y_test,RESULTS_DIR)
     build_dashboard(X_test,y_test,models,RESULTS_DIR/'dashboard')
-    version='telco-logistique-'+hashlib.sha256(DATA_PATH.read_bytes()).hexdigest()[:12]+'-v1'
+    export_history()
+    version = model_version(models['Régression logistique'], hashlib.sha256(DATA_PATH.read_bytes()).hexdigest())
     bundle=make_bundle(models['Régression logistique'],X_train,version)
     (PROJECT_ROOT/'models').mkdir(exist_ok=True)
     joblib.dump(bundle,PROJECT_ROOT/'models/churn.joblib')
     # Exemples tirés du test : ils démontrent le fonctionnement, pas une nouvelle validation.
     demo=df.loc[X_test.index[:20]].drop(columns='Churn').copy()
     examples=PROJECT_ROOT/'data/examples';examples.mkdir(parents=True,exist_ok=True)
-    original_ids=demo.customerID.copy()
     demo['customerID']=[f'DEMO-{i:03d}' for i in range(1,len(demo)+1)]
     demo.to_csv(examples/'clients_demo.csv',index=False)
     outcomes=pd.DataFrame({'customerID':demo.customerID,'Churn':df.loc[demo.index,'Churn']})
